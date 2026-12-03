@@ -1,12 +1,15 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, Code2, Compass, Download, PenLine, RotateCcw, Share2, Sparkles, Wrench } from "lucide-react";
 import { useRef, useState } from "react";
+import UsageCounterBadge from "./UsageCounterBadge";
 import type { WrappedStats } from "../lib/analyze";
 
 type Props = {
   stats: WrappedStats;
   provider: string;
   onReset: () => void;
+  usageCount: number | null;
+  usageCounterError: boolean;
 };
 
 const providerTheme: Record<string, { accent: string; secondary: string; label: string }> = {
@@ -19,7 +22,7 @@ const providerTheme: Record<string, { accent: string; secondary: string; label: 
 
 const countLabel = (value: number | null) => value === null ? "—" : value.toLocaleString();
 
-export default function WrappedStory({ stats, provider, onReset }: Props) {
+export default function WrappedStory({ stats, provider, onReset, usageCount, usageCounterError }: Props) {
   const [active, setActive] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [notice, setNotice] = useState("");
@@ -118,6 +121,7 @@ export default function WrappedStory({ stats, provider, onReset }: Props) {
     <section className="story-section" aria-label="Your AI Wrapped story">
       <header className="story-topbar">
         <button className="wordmark wordmark-small" onClick={onReset}><span className="brand-mark">✳</span> ai wrapped</button>
+        <UsageCounterBadge count={usageCount} error={usageCounterError} compact />
         <div className="topbar-actions">
           <button className="quiet-button" onClick={share}><Share2 size={16} /><span>Share</span></button>
           <button className="quiet-button" onClick={onReset}><RotateCcw size={16} /><span>Start over</span></button>
@@ -127,7 +131,7 @@ export default function WrappedStory({ stats, provider, onReset }: Props) {
         <aside className="story-sidebar">
           <span className="eyebrow">YOUR PRIVATE RECAP</span>
           <h2>This was your<br /><span className="serif-italic">AI era.</span></h2>
-          <p>Every slide is made from the conversations you chose to share. Nothing leaves this browser.</p>
+          <p>Your summary stays in this browser. Only a separate aggregate completion count is sent.</p>
           {stats.analysisSource === "ai-summary" && <p className="story-source-note">AI summary · your assistant reported {stats.coverage ?? "unknown"} history coverage. Unavailable details are left blank.</p>}
           <div className="side-progress">
             <div className="side-progress-label"><span>YOUR STORY</span><span>{String(active + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span></div>

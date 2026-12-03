@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "counter:dev": "wrangler dev",
+    "counter:deploy": "wrangler deploy",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
@@ -24,6 +26,13 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.16",
     "typescript": "~5.6.2",
-    "vite": "^6.0.5"
+    "vite": "^6.0.5",
+    "wrangler": "^4.170.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  },
+  "allowScripts": {
+    "workerd@1.20261129.1": true
   }
 }

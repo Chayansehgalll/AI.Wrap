@@ -1,7 +1,9 @@
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight, ClipboardCheck, Code2, Copy, Fingerprint, LockKeyhole, Sparkles, X } from "lucide-react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import UsageCounterBadge from "./components/UsageCounterBadge";
 import { parseWrappedSummary, type WrappedStats } from "./lib/analyze";
+import { getWrappedCount, recordWrappedCount, usageCounterConfigured } from "./lib/usageCounter";
 
 const WrappedStory = lazy(() => import("./components/WrappedStory"));
 
@@ -71,7 +73,25 @@ export default function App() {
   const [summaryInput, setSummaryInput] = useState("");
   const [summaryError, setSummaryError] = useState("");
   const [promptCopied, setPromptCopied] = useState(false);
+  const [usageCount, setUsageCount] = useState<number | null>(null);
+  const [usageCounterError, setUsageCounterError] = useState(false);
   const flowRef = useRef<HTMLDivElement>(null);
+  const counterRequestVersion = useRef(0);
+
+  useEffect(() => {
+    if (!usageCounterConfigured) return;
+    let active = true;
+    const requestVersion = counterRequestVersion.current;
+    void getWrappedCount().then((count) => {
+      if (active && requestVersion === counterRequestVersion.current) {
+        setUsageCount(count);
+        setUsageCounterError(false);
+      }
+    }).catch(() => {
+      if (active && requestVersion === counterRequestVersion.current) setUsageCounterError(true);
+    });
+    return () => { active = false; };
+  }, []);
 
   const start = () => flowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   const reset = () => {
@@ -99,17 +119,27 @@ export default function App() {
       setProvider(result.provider ?? "General AI");
       setStats(result);
       setSummaryInput("");
+      if (usageCounterConfigured) {
+        const requestVersion = ++counterRequestVersion.current;
+        void recordWrappedCount().then((count) => {
+          setUsageCount((current) => current === null ? count : Math.max(current, count));
+          if (requestVersion === counterRequestVersion.current) setUsageCounterError(false);
+        }).catch(() => {
+          if (requestVersion === counterRequestVersion.current) setUsageCounterError(true);
+        });
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (reason) {
       setSummaryError(reason instanceof Error ? reason.message : "Couldn't read that summary. Please check the JSON and try again.");
     }
   };
 
-  if (stats) return <Suspense fallback={<div className="story-loading"><span className="spinner" />Building your story...</div>}><WrappedStory stats={stats} provider={provider} onReset={reset} /></Suspense>;
+  if (stats) return <Suspense fallback={<div className="story-loading"><span className="spinner" />Building your story...</div>}><WrappedStory stats={stats} provider={provider} onReset={reset} usageCount={usageCount} usageCounterError={usageCounterError} /></Suspense>;
 
   return <main className="landing">
     <nav className="nav-shell">
       <a className="wordmark" href="#" aria-label="AI Wrapped home"><span className="brand-mark">✳</span> ai wrapped</a>
+      <UsageCounterBadge count={usageCount} error={usageCounterError} compact />
       <div className="nav-links"><a href="#how">How it works</a><a href="#privacy">Privacy first</a></div>
       <button className="nav-cta" onClick={start}>Make my Wrapped <ArrowRight size={15} /></button>
     </nav>
@@ -131,7 +161,7 @@ export default function App() {
           <a className="secondary-link" href="#how"><span className="play-icon">↓</span> See how it works</a>
         </motion.div>
         <motion.div className="privacy-caption" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .5 }}>
-          <LockKeyhole size={14} /> Private by design. Your data stays on this device.
+          <LockKeyhole size={14} /> Private by design. Your conversation summary stays on this device.
         </motion.div>
       </div>
       <div className="hero-art" aria-label="Abstract AI Wrapped cover art">
@@ -163,7 +193,7 @@ export default function App() {
           <p>Works with ChatGPT, Gemini, Claude, coding assistants, and any AI that can access your conversation history.</p>
         </div>
         <div className="prompt-help" id="prompt-help" role="region" aria-label="Copy prompt and paste your AI summary">
-          <div className="prompt-help-heading"><span className="eyebrow">THE SIMPLE WAY</span><h3>Ask your AI for your Wrapped.</h3><p>Copy this same prompt into an assistant that can access your history, then paste its JSON reply below. Nothing is sent to AI Wrapped's servers.</p></div>
+          <div className="prompt-help-heading"><span className="eyebrow">THE SIMPLE WAY</span><h3>Ask your AI for your Wrapped.</h3><p>Copy this same prompt into an assistant that can access your history, then paste its JSON reply below. Your summary stays here; only a separate completion count is sent.</p></div>
           <ol className="prompt-steps"><li>Copy the prompt.</li><li>Ask ChatGPT, Gemini, Claude, or your coding assistant in a chat that can access your history.</li><li>Paste its reply here.</li></ol>
           <pre className="prompt-text">{buildWrappedPrompt()}</pre>
           <button type="button" className="copy-prompt" onClick={() => void copyWrappedPrompt()}>{promptCopied ? <ClipboardCheck size={15} /> : <Copy size={15} />}{promptCopied ? "Prompt copied" : "Copy prompt"}</button>
@@ -174,7 +204,7 @@ export default function App() {
           <p className="summary-privacy">The AI you choose may process the prompt and any history it can access. Review its reply before pasting; this recap is built on your device.</p>
         </div>
       </div>
-      <div className="supported-note"><span className="support-check">✓</span> No export needed <i /> No API key <i /> Processed on this device <i /> Free, always</div>
+      <div className="supported-note"><span className="support-check">✓</span> No export needed <i /> No API key <i /> Summary stays on this device <i /> Free to use</div>
     </section>
 
     <section className="preview-section">
@@ -192,14 +222,14 @@ export default function App() {
       <div className="how-grid">
         <article className="how-card"><span className="how-index">01</span><div className="how-icon"><Copy size={20} /></div><h3>Copy the prompt</h3><p>Use one universal prompt with ChatGPT, Gemini, Claude, or your coding assistant.</p><span className="how-detail">ONE CLICK · NO EXPORT</span></article>
         <article className="how-card"><span className="how-index">02</span><div className="how-icon"><Fingerprint size={20} /></div><h3>Ask about your year</h3><p>Paste it into a chat that can access your history, then copy the JSON reply.</p><span className="how-detail">YOU CHOOSE WHAT TO SHARE</span></article>
-        <article className="how-card"><span className="how-index">03</span><div className="how-icon"><Sparkles size={20} /></div><h3>Paste & reveal</h3><p>Build your recap right here. The summary is processed in your browser.</p><span className="how-detail">LOCAL · PRIVATE · FREE</span></article>
+        <article className="how-card"><span className="how-index">03</span><div className="how-icon"><Sparkles size={20} /></div><h3>Paste & reveal</h3><p>Build your recap right here. The summary is processed in your browser.</p><span className="how-detail">LOCAL RECAP · NO API COST</span></article>
       </div>
     </section>
 
     <section className="privacy-section" id="privacy">
       <div className="privacy-emblem"><LockKeyhole size={27} /></div>
-      <div><span className="eyebrow">A PRIVATE LITTLE CORNER OF THE INTERNET</span><h2>Your conversations stay <em>yours.</em></h2><p>The prompt is only shared with the AI service when you choose to paste it there. Paste its summary here to build your recap locally; AI Wrapped does not send it to a server or save it after you close or reset this page.</p></div>
-      <div className="privacy-stamp"><span>NO UPLOADS</span><span>NO TRACKING</span><span>NO API KEYS</span></div>
+      <div><span className="eyebrow">A PRIVATE LITTLE CORNER OF THE INTERNET</span><h2>Your conversations stay <em>yours.</em></h2><p>The prompt is only shared with the AI service when you choose to paste it there. Your summary is processed locally and never sent to AI Wrapped. After a successful recap, a separate request updates one aggregate counter without your summary or a user ID; Cloudflare may process standard network metadata to serve that request.</p></div>
+      <div className="privacy-stamp"><span>NO SUMMARY UPLOADS</span><span>NO USER IDS</span><span>AGGREGATE COUNT ONLY</span></div>
     </section>
 
     <footer className="footer"><a className="wordmark" href="#"><span className="brand-mark">✳</span> ai wrapped</a><span>Made for the curious ones.</span><button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>BACK TO TOP ↑</button></footer>

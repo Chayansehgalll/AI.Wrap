@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ai-wrapped-counter",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "WRAPPED_COUNTER",
+        "class_name": "WrappedUseCounter"
+      }
+    ]
+  },
+  "exports": {
+    "WrappedUseCounter": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}

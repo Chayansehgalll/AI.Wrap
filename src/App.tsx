@@ -147,14 +147,14 @@ export default function App() {
     <section className="hero">
       <div className="hero-copy">
         <motion.div className="eyebrow hero-label" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5 }}>
-          <span className="eyebrow-line" /> A LITTLE REFLECTION, A LOT OF YOU
+          <span className="eyebrow-line" /> AI WRAPPED FOR CODERS
         </motion.div>
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .6, delay: .08 }}>
-          Your year<br />with <span className="hero-highlight">AI.</span>
+          Your coding<br />year, <span className="hero-highlight">wrapped.</span>
         </motion.h1>
         <motion.p className="hero-description" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5, delay: .2 }}>
-          The late-night questions. The half-built side projects. The things you were curious enough to ask.
-          <strong> This is your year, told by your conversations.</strong>
+          Every debugging session, ambitious side project, and question that moved your code forward.
+          <strong> See your year of coding with AI, told by your conversations.</strong>
         </motion.p>
         <motion.div className="hero-actions" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .35 }}>
           <button className="primary-button" onClick={start}>Make my Wrapped <ArrowRight size={17} /></button>
@@ -178,19 +178,19 @@ export default function App() {
 
     <section className="make-section" id="choose" ref={flowRef}>
       <div className="section-heading">
-        <span className="eyebrow"><span className="section-number">01</span> YOUR AI, YOUR YEAR</span>
-        <h2>One prompt.<br /><em>Your AI of choice.</em></h2>
-        <p>No exports to hunt down. Ask your assistant for a summary, then paste its reply here.</p>
+        <span className="eyebrow"><span className="section-number">01</span> YOUR CODING YEAR, IN AI</span>
+        <h2>Your coding year.<br /><em>One personal recap.</em></h2>
+        <p>See the programming languages, tools, projects, and debugging questions in your AI chats. Ask your assistant for a summary, then paste its reply here.</p>
       </div>
       <div className="prompt-flow-panel">
         <div className="assistant-compatibility" aria-label="Compatible AI assistants">
-          <span className="eyebrow">ONE PROMPT · MANY ASSISTANTS</span>
+          <span className="eyebrow">FOR CODERS · WORKS WITH YOUR AI</span>
           <div className="assistant-logo-list">
             {supportedAssistants.map((assistant) => <div className={`assistant-logo assistant-${assistant.kind}`} key={assistant.name}>
               <span className="assistant-mark"><AssistantMark kind={assistant.kind} /></span><strong>{assistant.name}</strong>
             </div>)}
           </div>
-          <p>Works with ChatGPT, Gemini, Claude, coding assistants, and any AI that can access your conversation history.</p>
+          <p>Make an AI coding recap from ChatGPT, Gemini, Claude, or a coding assistant that can access your conversation history.</p>
         </div>
         <div className="prompt-help" id="prompt-help" role="region" aria-label="Copy prompt and paste your AI summary">
           <div className="prompt-help-heading"><span className="eyebrow">THE SIMPLE WAY</span><h3>Ask your AI for your Wrapped.</h3><p>Copy this same prompt into an assistant that can access your history, then paste its JSON reply below. Your summary stays here; only a separate completion count is sent.</p></div>
@@ -208,7 +208,7 @@ export default function App() {
     </section>
 
     <section className="preview-section">
-      <div className="preview-copy"><span className="eyebrow"><span className="section-number">02</span> NOT A DASHBOARD. A LITTLE STORY.</span><h2>Numbers are nice.<br /><em>Meaning is better.</em></h2><p>Your conversations become a handful of beautifully made slides. The kind that make you think, “oh, that really was me.”</p><div className="preview-tag"><span>✳</span> YOUR PERSONAL RECAP, NOT A GENERIC REPORT</div></div>
+      <div className="preview-copy"><span className="eyebrow"><span className="section-number">02</span> YOUR AI CODING RECAP</span><h2>From first prompt<br /><em>to shipped project.</em></h2><p>Turn your AI coding chats into a personal recap of the languages you used, bugs you tackled, and ideas you explored—beautifully made slides you can share.</p><div className="preview-tag"><span>✳</span> YOUR PERSONAL RECAP, NOT A GENERIC REPORT</div></div>
       <div className="preview-stack">
         <div className="preview-slide preview-back"><span>THE BUILDER'S CUT</span><b>Ideas in.<br />Things shipped.</b><div className="preview-bars"><i /><i /><i /><i /><i /><i /></div></div>
         <div className="preview-slide preview-mid"><span>THE CURIOSITY REPORT</span><b>Your brain had<br />a few <em>tabs</em> open.</b><div className="preview-pills"><i>Learning</i><i>Big ideas</i><i>That project</i></div></div>
@@ -218,7 +218,7 @@ export default function App() {
     </section>
 
     <section className="how-section" id="how">
-      <div className="how-intro"><span className="eyebrow">GOOD THINGS, SIMPLY MADE</span><h2>Three steps.<br /><em>One very you story.</em></h2></div>
+      <div className="how-intro"><span className="eyebrow">YOUR AI CODING WRAPPED, SIMPLY MADE</span><h2>Three steps.<br /><em>One very you story.</em></h2></div>
       <div className="how-grid">
         <article className="how-card"><span className="how-index">01</span><div className="how-icon"><Copy size={20} /></div><h3>Copy the prompt</h3><p>Use one universal prompt with ChatGPT, Gemini, Claude, or your coding assistant.</p><span className="how-detail">ONE CLICK · NO EXPORT</span></article>
         <article className="how-card"><span className="how-index">02</span><div className="how-icon"><Fingerprint size={20} /></div><h3>Ask about your year</h3><p>Paste it into a chat that can access your history, then copy the JSON reply.</p><span className="how-detail">YOU CHOOSE WHAT TO SHARE</span></article>

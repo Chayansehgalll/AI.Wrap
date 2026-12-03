@@ -1,6 +1,6 @@
 # AI Wrapped
 
-AI Wrapped turns an AI-generated summary of your conversation history into a personal, animated recap.
+AI Wrapped for coders turns an AI-generated summary of your coding conversations into a personal, animated recap of your projects, programming languages, tools, and debugging. It also works with general AI conversation histories.
 
 ## How it works
 
